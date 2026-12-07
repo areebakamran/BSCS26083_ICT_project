@@ -1,0 +1,99 @@
+bscs26083_ICT_log.txt
+Lab 13: Development of a RAG-based Chatbot Application
+
+------------------------------------------------------------
+Task 1: Create GitHub repository
+What I did: Signed in to GitHub and created a new repository with a README file.
+Settings: Repository name = bscs26083_ICT_project
+Problems and fixes: None.
+Result: Repository created successfully.
+
+------------------------------------------------------------
+Task 2: Create a text file for API keys
+What I did: Created a text file named api_keys.txt on my computer to store my keys in one place.
+Settings: File kept only on my computer. Keys are never written in this log.
+Problems and fixes: None. I made sure not to upload this file to GitHub.
+Result: api_keys.txt created.
+
+------------------------------------------------------------
+Task 3: Groq account and API key
+What I did: Signed up at console.groq.com, opened API Keys, created a key and copied it into api_keys.txt.
+Problems and fixes: None.
+Result: Groq API key created and saved.
+
+------------------------------------------------------------
+Task 4: Pinecone account and API key
+What I did: Signed up at app.pinecone.io on the free plan, opened API Keys and copied the key into api_keys.txt.
+Problems and fixes: None
+Result: Pinecone API key created and saved.
+
+------------------------------------------------------------
+Task 5: Cloudflare account, Account ID and API token
+What I did: Signed up at dash.cloudflare.com, verified my email, opened Workers AI, clicked Use REST API, created a Workers AI API token and copied the Account ID and token into api_keys.txt. Then I selected the embedding model from the Text Embeddings section.
+Settings: Model = @cf/baai/bge-large-en-v1.5 (vector size 1024). 
+Problems and fixes: Later I hit a rate limit error (see Task 10). I created a second Cloudflare account with a different email to continue, and used its new Account ID and token.
+Result: Account ID and API token obtained. Model selected.
+
+------------------------------------------------------------
+Task 6: Open the notebook and set up the connections
+What I did: Uploaded the notebook to Google Colab, saved a copy to Drive as bscs26083_ICT_Lab13.ipynb, read through the five sections, and replaced the placeholders with my own details.
+Settings: Cloudflare Account ID and API token in Section 2, model name checked in API_URL (@cf/baai/bge-large-en-v1.5), Pinecone key and index name in Section 3, Groq key in Section 4. Index name uses lowercase and hyphens only.
+Problems and fixes: None.
+Result: Notebook ready to run.
+
+------------------------------------------------------------
+Task 7: Pass the PDF and create the embeddings
+What I did: Ran the install and imports cells, uploaded the provided PDF, extracted its text, ran the chunking cell, created the embeddings through Cloudflare, created the Pinecone index and uploaded the chunks.
+Settings: chunk_size=500, chunk_overlap=50, index = bscs26083-chunk500, dimensions = 1024
+Problems and fixes: Got the error "409 ALREADY_EXISTS" in Section 3 because I ran the create_index cell more than once and the index was already created the first time. Fixed it by not creating the index again and just connecting to the existing one with pc.Index("bscs26083-chunk500"), then running the upload cell.
+Result: 1253 chunks created and stored successfully. "Text extracted successfully" was printed.
+
+------------------------------------------------------------
+Task 8: Write my own system prompt
+What I did: Replaced the placeholder system prompt in Section 4 with my own prompt using the four ingredients of a good prompt (role, task with context, rules, output format), then re-ran the Section 4 cell.
+Problems and fixes: None.
+Result: The chatbot now follows my own instructions.
+
+------------------------------------------------------------
+Task 9: Create three indexes with different chunk settings
+What I did: For setups A and C I changed chunk_size and chunk_overlap in the chunking cell, wrote down the number of chunks, changed the index name in both places in the Pinecone cell, created the new index and ran the upload cell. Setup B was already made in Task 7. I then checked the Pinecone dashboard.
+Settings:
+  A (small):  chunk_size=200,  chunk_overlap=20,  index = bscs26083-chunk200,  3288 chunks
+  B (medium): chunk_size=500,  chunk_overlap=50,  index = bscs26083-chunk500,  1253 chunks
+  C (large):  chunk_size=1000, chunk_overlap=100, index = bscs26083-chunk1000, 638 chunks
+  Model = @cf/baai/bge-large-en-v1.5, dimension = 1024, metric = cosine
+Problems and fixes: None
+Result: All three indexes were visible in the Pinecone dashboard.
+
+------------------------------------------------------------
+Task 10: Test all three indexes with the same question
+What I did: For each setup I pointed the variable index to that setup's index, re-ran Section 4, launched Gradio in Section 5, asked the same question in a fresh chat, and copied the full answer into my report table. I ran demo.close() before testing the next setup.
+Settings: Question used for all three setups: "How does a neural network learn from its mistakes, and what role do the error and the weights play in this process?"
+Problems and fixes: The Gradio chat only showed a generic "Error". I tested the chatbot function directly in a cell to see the real message and found "429 Too Many Requests" from the Cloudflare API, which means Cloudflare was rate limiting my embedding requests. I closed the chat, waited several minutes, and then created a second Cloudflare account with a new Account ID and API token, updated ACCOUNT_ID and API_TOKEN in Section 2, and ran the test again. I did not need to re-upload anything to Pinecone because the stored vectors were already made with the same model.
+Result: Testing results:
+  A (200/20): Correct idea (derivative adjusts the weights), but the answer was shorter and felt broken up, because the small chunks held only small pieces of information.
+  B (500/50): Best answer. It explained the full process of prediction, error calculation, gradient and weight update, and gave an example error formula.
+  C (1000/100): Clear and easy to read, but more general and with less detail than B.
+  The AI never said it could not find the answer in any setup, and no setup mixed up information.
+  Best setup: B (500/50).
+
+------------------------------------------------------------
+Task 11: Clean the notebook before sharing
+What I did: Replaced all my real keys in the notebook with placeholders, checked that no cell output showed a key, and downloaded the notebook as .ipynb.
+Settings: Placeholders used: "YOUR_PINECONE_API_KEY", "YOUR_GROQ_API_KEY", "YOUR_CLOUDFLARE_API_TOKEN", "YOUR_CLOUDFLARE_ACCOUNT_ID"
+Problems and fixes: None
+Result: Notebook has no keys. Saved as bscs26083_ICT_Lab13.ipynb.
+
+------------------------------------------------------------
+Task 12: Keep a log file
+What I did: Wrote this log with an entry for every task, including my system prompt, the three chunk setups and the testing results.
+Settings: File name = bscs26083_ICT_log.txt. No API keys are written in it.
+Problems and fixes: None.
+Result: Log file completed.
+
+------------------------------------------------------------
+Task 13: Push work to GitHub
+What I did: Uploaded exactly three files to my bscs26083_ICT_project repository, then opened the notebook on GitHub and scrolled through it to check that no key was visible.
+Settings: Files = bscs26083_ICT_Lab13.ipynb, bscs26083_ICT_Lab13_Report.pdf, bscs26083_ICT_log.txt. api_keys.txt was NOT uploaded.
+Problems and fixes: None
+Result: All three files are in the repository and no key is visible. Repository link submitted on the GCR submission page.
