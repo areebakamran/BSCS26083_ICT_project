@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+groq
+pinecone
+requests
+python-dotenv
